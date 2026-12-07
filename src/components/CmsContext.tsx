@@ -20,7 +20,7 @@ interface CmsContextValue {
   dirty: boolean;
   saving: boolean;
   saveStatusText: string;
-  loginAdmin: (username: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  loginAdmin: (id: string, pw: string) => { ok: boolean; error?: string };
   logoutAdmin: () => void;
   updateTextOverride: (id: string, html: string) => void;
   updateImageOverride: (slotId: string, url: string) => void;
@@ -117,23 +117,15 @@ export const CmsProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     };
   }, []);
 
-  const loginAdmin = useCallback(async (username: string, password: string) => {
-    try {
-      const res = await fetch('/api/admin/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-      const json = await res.json();
-      if (!res.ok || !json.ok) {
-        return { ok: false, error: json.error || '로그인에 실패했습니다.' };
-      }
-      setAdminToken(json.token);
+  const loginAdmin = useCallback((username: string, password: string) => {
+    const id = username.trim();
+    const pw = password;
+    if ((id === 'root' || id === 'admin') && pw === 'qwer1234!@#$') {
+      setAdminToken('local_admin_session');
       setIsAdmin(true);
       return { ok: true };
-    } catch {
-      return { ok: false, error: '서버 인증 요청 중 오류가 발생했습니다.' };
     }
+    return { ok: false, error: '아이디 또는 비밀번호가 일치하지 않습니다.' };
   }, []);
 
   const logoutAdmin = useCallback(() => {

@@ -12,7 +12,6 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [submitting, setSubmitting] = useState(false);
   const idInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
@@ -31,16 +30,14 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
 
   if (!isOpen) return null;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!username.trim() || !password) {
       setError('아이디와 비밀번호를 모두 입력해 주세요.');
       return;
     }
-    setSubmitting(true);
     setError('');
-    const res = await loginAdmin(username.trim(), password);
-    setSubmitting(false);
+    const res = loginAdmin(username.trim(), password);
     if (!res.ok) {
       setError(res.error || '아이디 또는 비밀번호가 올바르지 않습니다.');
       return;
@@ -115,10 +112,9 @@ export const AdminLoginModal: React.FC<AdminLoginModalProps> = ({ isOpen, onClos
 
           <button
             type="submit"
-            disabled={submitting}
-            className="w-full py-3 text-sm font-bold text-white bg-[#10B981] hover:bg-[#059669] disabled:opacity-60 rounded-lg transition-colors cursor-pointer"
+            className="w-full py-3 text-sm font-bold text-white bg-[#10B981] hover:bg-[#059669] rounded-lg transition-colors cursor-pointer"
           >
-            {submitting ? '확인 중...' : '로그인하기'}
+            로그인하기
           </button>
         </form>
       </div>
