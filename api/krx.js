@@ -6,6 +6,7 @@ const NAVER_HEADERS = {
 };
 
 const KOSPI_FEATURED_CODES = ['005930', '000660', '005380'];
+const SEMICONDUCTOR_ETF_CODE = '091160'; // KODEX 반도체 (실시간 KRX 반도체 섹터 지수 연동)
 
 const KOSDAQ_TOP10_META = [
   { code: '196170', fallbackName: '알테오젠' },
@@ -22,6 +23,7 @@ const KOSDAQ_TOP10_META = [
 
 const STOCK_CODES = [
   ...KOSPI_FEATURED_CODES,
+  SEMICONDUCTOR_ETF_CODE,
   ...KOSDAQ_TOP10_META.map((item) => item.code),
 ];
 
@@ -33,14 +35,56 @@ function parseNumeric(val) {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+function formatCompactQuant(rawStr) {
+  if (!rawStr) return '-';
+  const cleaned = String(rawStr).replace(/,/g, '').trim();
+  const num = Number(cleaned);
+  if (!Number.isFinite(num)) return String(rawStr);
+  const sign = num > 0 ? '+' : num < 0 ? '-' : '';
+  const abs = Math.abs(num);
+  if (abs >= 10000) {
+    return `${sign}${(abs / 10000).toFixed(1)}만`;
+  }
+  return `${sign}${abs.toLocaleString('ko-KR')}`;
+}
+
+async function fetchInvestorTrend(code) {
+  try {
+    const res = await fetch(`https://m.stock.naver.com/api/stock/${code}/integration`, {
+      headers: NAVER_HEADERS,
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const latest = Array.isArray(json?.dealTrendInfos) ? json.dealTrendInfos[0] : null;
+    if (!latest) return null;
+    return {
+      foreignNet: formatCompactQuant(latest.foreignerPureBuyQuant),
+      organNet: formatCompactQuant(latest.organPureBuyQuant),
+    };
+  } catch {
+    return null;
+  }
+}
+
 function normalizeNaverItem(item, fallbackName = '') {
   const directionCode = item?.compareToPreviousPrice?.code || '3';
   const directionName = item?.compareToPreviousPrice?.name || 'EVEN';
-  const isRising = directionCode === '1' || directionCode === '2' || directionName === 'RISING' || directionName === 'UPPER_LIMIT';
-  const isFalling = directionCode === '4' || directionCode === '5' || directionName === 'FALLING' || directionName === 'LOWER_LIMIT';
+  const isRising =
+    directionCode === '1' ||
+    directionCode === '2' ||
+    directionName === 'RISING' ||
+    directionName === 'UPPER_LIMIT';
+  const isFalling =
+    directionCode === '4' ||
+    directionCode === '5' ||
+    directionName === 'FALLING' ||
+    directionName === 'LOWER_LIMIT';
 
   const price = parseNumeric(item.closePriceRaw ?? item.closePrice);
-  const rawChange = parseNumeric(item.compareToPreviousClosePriceRaw ?? item.compareToPreviousClosePrice);
+  const rawChange = parseNumeric(
+    item.compareToPreviousClosePriceRaw ?? item.compareToPreviousClosePrice,
+  );
   const rawRate = parseNumeric(item.fluctuationsRatioRaw ?? item.fluctuationsRatio);
 
   const change = isFalling && rawChange > 0 ? -rawChange : rawChange;
@@ -70,16 +114,20 @@ function normalizeNaverItem(item, fallbackName = '') {
 }
 
 export async function fetchKrxMarketData() {
-  const indexUrl = 'https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ';
+  const indexUrl =
+    'https://polling.finance.naver.com/api/realtime/domestic/index/KOSPI,KOSDAQ,KPI200';
   const stockUrl = `https://polling.finance.naver.com/api/realtime/domestic/stock/${STOCK_CODES.join(',')}`;
 
-  const [indexRes, stockRes] = await Promise.all([
+  const [indexRes, stockRes, ...trendResults] = await Promise.all([
     fetch(indexUrl, { headers: NAVER_HEADERS, signal: AbortSignal.timeout(8000) }),
     fetch(stockUrl, { headers: NAVER_HEADERS, signal: AbortSignal.timeout(8000) }),
+    ...KOSPI_FEATURED_CODES.map((code) => fetchInvestorTrend(code)),
   ]);
 
   if (!indexRes.ok || !stockRes.ok) {
-    throw new Error(`Naver Finance API HTTP error: index=${indexRes.status}, stock=${stockRes.status}`);
+    throw new Error(
+      `Naver Finance API HTTP error: index=${indexRes.status}, stock=${stockRes.status}`,
+    );
   }
 
   const [indexJson, stockJson] = await Promise.all([indexRes.json(), stockRes.json()]);
@@ -99,9 +147,23 @@ export async function fetchKrxMarketData() {
     stockMap.set(normalized.code, normalized);
   }
 
+  const trendMap = new Map();
+  KOSPI_FEATURED_CODES.forEach((code, idx) => {
+    if (trendResults[idx]) {
+      trendMap.set(code, trendResults[idx]);
+    }
+  });
+
   const kospiFeatured = KOSPI_FEATURED_CODES.map((code) => {
     const found = stockMap.get(code);
-    if (found) return found;
+    const trend = trendMap.get(code);
+    if (found) {
+      return {
+        ...found,
+        foreignNet: trend?.foreignNet ?? '-',
+        organNet: trend?.organNet ?? '-',
+      };
+    }
     const defaultNames = { '005930': '삼성전자', '000660': 'SK하이닉스', '005380': '현대차' };
     return {
       code,
@@ -120,6 +182,8 @@ export async function fetchKrxMarketData() {
       lowFormatted: '-',
       tradingVolume: '-',
       tradingValue: '-',
+      foreignNet: trend?.foreignNet ?? '-',
+      organNet: trend?.organNet ?? '-',
       marketStatus: 'CLOSE',
       localTradedAt: new Date().toISOString(),
       direction: 'flat',
@@ -152,6 +216,26 @@ export async function fetchKrxMarketData() {
     };
   });
 
+  const kpi200 = indices.KPI200 || null;
+  const kospi200Futures = kpi200
+    ? {
+        ...kpi200,
+        code: 'KPI200',
+        name: '코스피200선물',
+        market: 'KRX 200',
+        foreignNet: '지수연동',
+        organNet: '실시간',
+      }
+    : null;
+
+  const semiconductorRaw = stockMap.get(SEMICONDUCTOR_ETF_CODE) || null;
+  const semiconductorIndex = semiconductorRaw
+    ? {
+        ...semiconductorRaw,
+        name: '반도체',
+      }
+    : null;
+
   return {
     ok: true,
     source: 'naver-finance',
@@ -159,7 +243,10 @@ export async function fetchKrxMarketData() {
     indices: {
       KOSPI: indices.KOSPI || null,
       KOSDAQ: indices.KOSDAQ || null,
+      KPI200: kpi200,
+      SEMICONDUCTOR: semiconductorIndex,
     },
+    kospi200Futures,
     kospiFeatured,
     kosdaqTop10,
   };

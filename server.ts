@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
 import { fetchKrxMarketData } from './api/krx.js';
+import { fetchKrxChartData } from './api/krx-chart.js';
 import { fetchGlobalMarketData } from './api/global.js';
 import { fetchNdxChartData } from './api/ndx-chart.js';
 import { resolveVisitorInfo } from './api/visitor-info.js';
@@ -251,6 +252,23 @@ async function startServer() {
       res.status(502).json({
         ok: false,
         error: 'NASDAQ 100 차트 데이터를 불러오지 못했습니다.',
+      });
+    }
+  });
+
+  // Real-time KRX Domestic Stock & KPI200 Candlestick Chart API
+  app.get('/api/krx-chart', async (req, res) => {
+    try {
+      const code = typeof req.query.code === 'string' ? req.query.code : '005930';
+      const timeframe = typeof req.query.timeframe === 'string' ? req.query.timeframe : 'day';
+      const payload = await fetchKrxChartData(code, timeframe);
+      res.setHeader('Cache-Control', 's-maxage=5, stale-while-revalidate=10');
+      res.json(payload);
+    } catch (err) {
+      console.error('[server /api/krx-chart] error:', err);
+      res.status(502).json({
+        ok: false,
+        error: '국내 증시 캔들 차트 데이터를 불러오지 못했습니다.',
       });
     }
   });

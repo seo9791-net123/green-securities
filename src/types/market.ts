@@ -20,6 +20,8 @@ export interface KrxQuote {
   marketStatus: string;
   localTradedAt: string;
   direction: PriceDirection;
+  foreignNet?: string;
+  organNet?: string;
 }
 
 export interface KrxResponse {
@@ -29,9 +31,37 @@ export interface KrxResponse {
   indices: {
     KOSPI: KrxQuote | null;
     KOSDAQ: KrxQuote | null;
+    KPI200?: KrxQuote | null;
+    SEMICONDUCTOR?: KrxQuote | null;
   };
+  kospi200Futures?: KrxQuote | null;
   kospiFeatured: KrxQuote[];
   kosdaqTop10: KrxQuote[];
+}
+
+export type KrxCandleTimeframe = '1m' | '5m' | 'day';
+
+export interface KrxCandlePoint {
+  time: string;
+  label: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+  ma5: number | null;
+  ma20: number | null;
+}
+
+export interface KrxChartResponse {
+  ok: boolean;
+  code: string;
+  timeframe: KrxCandleTimeframe;
+  latestPrice: number;
+  ma5: number | null;
+  ma20: number | null;
+  candles: KrxCandlePoint[];
+  updatedAt: string;
 }
 
 export interface NasdaqStockQuote {

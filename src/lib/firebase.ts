@@ -303,7 +303,21 @@ export async function fetchSiteStats(): Promise<{ dailyCount: number; totalCount
   }
 }
 
+function isAutomatedBotVisitor(): boolean {
+  if (typeof navigator === 'undefined') return true;
+  if (navigator.webdriver === true) return true;
+  const ua = navigator.userAgent || '';
+  if (!ua) return true;
+  return /bot|crawler|spider|headlesschrome|vercel|playwright|puppeteer|selenium|phantomjs|lighthouse|pingdom|uptime|curl|wget|python-requests|slurp|bingpreview|facebookexternalhit/i.test(
+    ua,
+  );
+}
+
 export async function recordVisitorVisit(): Promise<{ dailyCount: number; totalCount: number }> {
+  if (isAutomatedBotVisitor()) {
+    return fetchSiteStats().catch(() => ({ dailyCount: 0, totalCount: 0 }));
+  }
+
   const now = new Date();
   const todayKey = getKstDateKey(now);
   const timeFormatted = formatKstTime(now);

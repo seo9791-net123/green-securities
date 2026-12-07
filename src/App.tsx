@@ -122,6 +122,9 @@ function GreenSecuritiesShell() {
   const kospiFeatured: KrxQuote[] = krxData?.kospiFeatured ?? [];
   const kospiIndex: KrxQuote | null = krxData?.indices?.KOSPI ?? null;
   const kosdaqIndex: KrxQuote | null = krxData?.indices?.KOSDAQ ?? null;
+  const kpi200Index: KrxQuote | null = krxData?.indices?.KPI200 ?? null;
+  const semiconductorIndex: KrxQuote | null = krxData?.indices?.SEMICONDUCTOR ?? null;
+  const kospi200Futures: KrxQuote | null = krxData?.kospi200Futures ?? kpi200Index;
 
   const handleOpenDownload = () => {
     setIsGuideOpen(false);
@@ -163,6 +166,9 @@ function GreenSecuritiesShell() {
           kospiFeatured={kospiFeatured}
           kospiIndex={kospiIndex}
           kosdaqIndex={kosdaqIndex}
+          kpi200Index={kpi200Index}
+          semiconductorIndex={semiconductorIndex}
+          kospi200Futures={kospi200Futures}
           onOpenDownload={handleOpenDownload}
         />
 
