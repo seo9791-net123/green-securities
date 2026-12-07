@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDateKey(dateKey) {
+      return dateKey is string && dateKey.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function isValidSiteSettings(data, siteId) {
+      return data.keys().hasAll(['siteId', 'version', 'htsDownloadPath', 'joinCode', 'updatedAt'])
+        && data.keys().hasOnly([
+          'siteId',
+          'version',
+          'logoUrl',
+          'faviconUrl',
+          'htsDownloadPath',
+          'joinCode',
+          'textOverrides',
+          'imageOverrides',
+          'events',
+          'updatedAt'
+        ])
+        && data.siteId is string && data.siteId == siteId && data.siteId.size() <= 64
+        && data.version is string && data.version.size() >= 1 && data.version.size() <= 64
+        && (!('logoUrl' in data) || (data.logoUrl is string && data.logoUrl.size() <= 2048))
+        && (!('faviconUrl' in data) || (data.faviconUrl is string && data.faviconUrl.size() <= 2048))
+        && data.htsDownloadPath is string && data.htsDownloadPath.size() >= 1 && data.htsDownloadPath.size() <= 2048
+        && data.joinCode is string && data.joinCode.size() >= 1 && data.joinCode.size() <= 64
+        && (!('textOverrides' in data) || (data.textOverrides is map && data.textOverrides.size() <= 100))
+        && (!('imageOverrides' in data) || (data.imageOverrides is map && data.imageOverrides.size() <= 50))
+        && (!('events' in data) || (data.events is list && data.events.size() <= 20))
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidSiteStats(data, siteId) {
+      return data.keys().hasAll(['siteId', 'dailyDate', 'dailyCount', 'totalCount', 'updatedAt'])
+        && data.keys().hasOnly(['siteId', 'dailyDate', 'dailyCount', 'totalCount', 'updatedAt'])
+        && data.siteId is string && data.siteId == siteId && data.siteId.size() <= 64
+        && isValidDateKey(data.dailyDate)
+        && data.dailyCount is number && data.dailyCount >= 0 && data.dailyCount <= 100000000
+        && data.totalCount is number && data.totalCount >= 0 && data.totalCount <= 1000000000
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidVisitorDaily(data, siteId, dateKey) {
+      return data.keys().hasAll(['siteId', 'date', 'count', 'updatedAt'])
+        && data.keys().hasOnly(['siteId', 'date', 'count', 'updatedAt'])
+        && data.siteId is string && data.siteId == siteId && data.siteId.size() <= 64
+        && isValidDateKey(data.date) && data.date == dateKey
+        && data.count is number && data.count >= 0 && data.count <= 10000000
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidVisitorRecord(data, siteId, dateKey) {
+      return data.keys().hasAll(['siteId', 'date', 'timeFormatted', 'ip', 'locationDisplay', 'deviceBrowser', 'referrer', 'createdAtMs'])
+        && data.keys().hasOnly(['siteId', 'date', 'timeFormatted', 'ip', 'country', 'city', 'locationDisplay', 'deviceBrowser', 'referrer', 'createdAtMs'])
+        && data.siteId is string && data.siteId == siteId && data.siteId.size() <= 64
+        && isValidDateKey(data.date) && data.date == dateKey
+        && data.timeFormatted is string && data.timeFormatted.size() >= 1 && data.timeFormatted.size() <= 32
+        && data.ip is string && data.ip.size() >= 3 && data.ip.size() <= 64
+        && (!('country' in data) || (data.country is string && data.country.size() <= 120))
+        && (!('city' in data) || (data.city is string && data.city.size() <= 120))
+        && data.locationDisplay is string && data.locationDisplay.size() >= 1 && data.locationDisplay.size() <= 240
+        && data.deviceBrowser is string && data.deviceBrowser.size() >= 1 && data.deviceBrowser.size() <= 160
+        && data.referrer is string && data.referrer.size() >= 1 && data.referrer.size() <= 512
+        && data.createdAtMs is number && data.createdAtMs > 0;
+    }
+
+    function isValidInquiryItem(data, siteId) {
+      return data.keys().hasAll(['siteId', 'name', 'contact', 'category', 'message', 'status', 'createdAtText', 'createdAtMs'])
+        && data.keys().hasOnly(['siteId', 'name', 'contact', 'category', 'message', 'status', 'createdAtText', 'createdAtMs'])
+        && data.siteId is string && data.siteId == siteId && data.siteId.size() <= 64
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.contact is string && data.contact.size() >= 1 && data.contact.size() <= 120
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 2000
+        && data.status is string && (data.status == 'pending' || data.status == 'completed')
+        && data.createdAtText is string && data.createdAtText.size() >= 1 && data.createdAtText.size() <= 32
+        && data.createdAtMs is number && data.createdAtMs > 0;
+    }
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Site CMS settings scoped by siteId
+    match /site_settings/{siteId} {
+      allow get: if isValidId(siteId) && siteId == 'green_securities';
+      allow create, update: if isValidId(siteId) && siteId == 'green_securities' && isValidSiteSettings(incoming(), siteId);
+    }
+
+    // Site daily & total visitor stats scoped by siteId
+    match /site_stats/{siteId} {
+      allow get: if isValidId(siteId) && siteId == 'green_securities';
+      allow create, update: if isValidId(siteId) && siteId == 'green_securities' && isValidSiteStats(incoming(), siteId);
+    }
+
+    // Visitor logs scoped by siteId and dateKey (YYYY-MM-DD)
+    match /visitor_logs/{siteId}/daily/{dateKey} {
+      allow get: if isValidId(siteId) && siteId == 'green_securities' && isValidDateKey(dateKey);
+      allow create, update: if isValidId(siteId) && siteId == 'green_securities' && isValidDateKey(dateKey)
+        && isValidVisitorDaily(incoming(), siteId, dateKey);
+
+      match /records/{recordId} {
+        allow get, list: if isValidId(siteId) && siteId == 'green_securities' && isValidDateKey(dateKey);
+        allow create: if isValidId(siteId) && siteId == 'green_securities' && isValidDateKey(dateKey) && isValidId(recordId)
+          && isValidVisitorRecord(incoming(), siteId, dateKey);
+        allow delete: if isValidId(siteId) && siteId == 'green_securities' && isValidDateKey(dateKey) && isValidId(recordId);
+      }
+    }
+
+    // 1:1 Remote & Service Inquiries scoped by siteId
+    match /inquiries/{siteId}/items/{inquiryId} {
+      allow get, list: if isValidId(siteId) && siteId == 'green_securities';
+      allow create: if isValidId(siteId) && siteId == 'green_securities' && isValidId(inquiryId)
+        && isValidInquiryItem(incoming(), siteId);
+      allow update: if isValidId(siteId) && siteId == 'green_securities' && isValidId(inquiryId)
+        && isValidInquiryItem(incoming(), siteId)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(siteId) && siteId == 'green_securities' && isValidId(inquiryId);
+    }
+  }
+}

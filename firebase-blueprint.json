@@ -1,0 +1,103 @@
+{
+  "entities": {
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "CMS configuration, brand logos, text overrides, image overrides, HTS download path, join code, and event content scoped by siteId.",
+      "type": "object",
+      "properties": {
+        "siteId": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9_]+$" },
+        "version": { "type": "string", "maxLength": 64 },
+        "logoUrl": { "type": "string", "maxLength": 2048 },
+        "faviconUrl": { "type": "string", "maxLength": 2048 },
+        "htsDownloadPath": { "type": "string", "maxLength": 2048 },
+        "joinCode": { "type": "string", "maxLength": 64 },
+        "textOverrides": { "type": "object" },
+        "imageOverrides": { "type": "object" },
+        "events": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteId", "version", "htsDownloadPath", "joinCode", "updatedAt"]
+    },
+    "SiteStats": {
+      "title": "SiteStats",
+      "description": "Daily and cumulative visitor counters per siteId, auto-resetting when dailyDate changes.",
+      "type": "object",
+      "properties": {
+        "siteId": { "type": "string", "maxLength": 64, "pattern": "^[a-z0-9_]+$" },
+        "dailyDate": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "dailyCount": { "type": "number" },
+        "totalCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteId", "dailyDate", "dailyCount", "totalCount", "updatedAt"]
+    },
+    "VisitorDailySummary": {
+      "title": "VisitorDailySummary",
+      "description": "Daily visitor aggregate document at visitor_logs/{siteId}/daily/{dateKey}.",
+      "type": "object",
+      "properties": {
+        "siteId": { "type": "string", "maxLength": 64 },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "count": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteId", "date", "count", "updatedAt"]
+    },
+    "VisitorLogEntry": {
+      "title": "VisitorLogEntry",
+      "description": "Individual visitor IP, country/city, device/browser, and referrer log entry.",
+      "type": "object",
+      "properties": {
+        "siteId": { "type": "string", "maxLength": 64 },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "timeFormatted": { "type": "string", "maxLength": 32 },
+        "ip": { "type": "string", "maxLength": 64 },
+        "country": { "type": "string", "maxLength": 120 },
+        "city": { "type": "string", "maxLength": 120 },
+        "locationDisplay": { "type": "string", "maxLength": 240 },
+        "deviceBrowser": { "type": "string", "maxLength": 160 },
+        "referrer": { "type": "string", "maxLength": 512 },
+        "createdAtMs": { "type": "number" }
+      },
+      "required": ["siteId", "date", "timeFormatted", "ip", "locationDisplay", "deviceBrowser", "referrer", "createdAtMs"]
+    },
+    "InquiryItem": {
+      "title": "InquiryItem",
+      "description": "1:1 remote support and service inquiry submitted by website visitors.",
+      "type": "object",
+      "properties": {
+        "siteId": { "type": "string", "maxLength": 64 },
+        "name": { "type": "string", "maxLength": 80 },
+        "contact": { "type": "string", "maxLength": 120 },
+        "category": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["pending", "completed"] },
+        "createdAtText": { "type": "string", "maxLength": 32 },
+        "createdAtMs": { "type": "number" }
+      },
+      "required": ["siteId", "name", "contact", "category", "message", "status", "createdAtText", "createdAtMs"]
+    }
+  },
+  "firestore": {
+    "/site_settings/{siteId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Per-site CMS settings, logo, favicon, download path, join code, text/image overrides, and events."
+    },
+    "/site_stats/{siteId}": {
+      "schema": { "$ref": "#/entities/SiteStats" },
+      "description": "Per-site daily and cumulative visitor counters."
+    },
+    "/visitor_logs/{siteId}/daily/{dateKey}": {
+      "schema": { "$ref": "#/entities/VisitorDailySummary" },
+      "description": "Daily visitor aggregate document resetting each date."
+    },
+    "/visitor_logs/{siteId}/daily/{dateKey}/records/{recordId}": {
+      "schema": { "$ref": "#/entities/VisitorLogEntry" },
+      "description": "Individual visitor IP, geo, device, and referrer entries for a given day."
+    },
+    "/inquiries/{siteId}/items/{inquiryId}": {
+      "schema": { "$ref": "#/entities/InquiryItem" },
+      "description": "1:1 customer remote support & service inquiries."
+    }
+  }
+}
