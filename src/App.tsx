@@ -139,7 +139,7 @@ function GreenSecuritiesShell() {
   };
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#F8FAF9] text-[#0F172A]">
+    <div id="top" className="min-h-screen flex flex-col bg-[#F8FAF9] text-[#0F172A] overflow-x-clip">
       <AdminToolbar
         onOpenVisitorLogs={() => setIsVisitorLogsOpen(true)}
         onOpenInquiries={() => setIsInquiriesOpen(true)}

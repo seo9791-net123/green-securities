@@ -50,7 +50,7 @@ export const TradingSystemSection: React.FC<TradingSystemSectionProps> = ({
         {/* Main 2-Column Trading System Grid */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
           {/* Left Card: Dedicated HTS Intro Card (#063729) */}
-          <div className="lg:col-span-4 rounded-2xl bg-[#063729] text-white p-6 flex flex-col justify-between gap-5 border border-[#0A4A38]">
+          <div className="lg:col-span-4 -mx-4 sm:mx-0 rounded-none sm:rounded-2xl bg-[#063729] text-white px-4 pt-6 pb-0 sm:p-6 flex flex-col justify-between gap-5 border-y sm:border border-[#0A4A38] overflow-hidden">
             <div>
               <div className="flex items-center justify-between gap-3 mb-4">
                 <span className="text-xs font-bold tracking-wider text-[#34D399] uppercase">
@@ -111,7 +111,7 @@ export const TradingSystemSection: React.FC<TradingSystemSectionProps> = ({
             </div>
 
             {/* Trading Desk Image with aspect-video w-full object-cover & CMS EditableImage */}
-            <div className="aspect-video w-full rounded-xl overflow-hidden border border-white/15 bg-[#04281E]">
+            <div className="-mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-full aspect-video rounded-none sm:rounded-xl overflow-hidden border-t sm:border border-white/15 bg-[#04281E]">
               <EditableImage
                 slotId="hts_trading_desk"
                 defaultSrc="/src/assets/images/hts_trading_desk_1796653228922.jpg"

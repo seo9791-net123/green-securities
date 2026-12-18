@@ -325,17 +325,17 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenDownload, onOpen
             </div>
 
             {/* Official Partnership Emblem Image Slot */}
-            <div className="flex items-center gap-4 sm:gap-5 p-4 rounded-xl bg-white/[0.04] border border-white/12">
-              <div className="w-20 h-20 sm:w-22 sm:h-22 rounded-xl overflow-hidden shrink-0 bg-[#04281E] border border-white/15 flex items-center justify-center">
+            <div className="-mx-4 sm:mx-0 flex flex-col sm:flex-row sm:items-center gap-0 sm:gap-5 p-0 sm:p-4 rounded-none sm:rounded-xl bg-white/[0.04] border-y sm:border border-white/12 overflow-hidden">
+              <div className="w-full h-48 sm:w-22 sm:h-22 rounded-none sm:rounded-xl overflow-hidden shrink-0 bg-[#05291E] sm:bg-[#04281E] border-b sm:border border-white/15 flex items-center justify-center">
                 <EditableImage
                   slotId="hero_emblem"
                   defaultSrc="/src/assets/images/official_partnership_emblem_1796653228050.jpg"
                   alt="그린 증권 글로벌 파생상품 공식 협약 엠블럼"
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain sm:object-cover"
                   fallback={<ShieldCheck className="w-9 h-9 text-[#10B981]" aria-hidden="true" />}
                 />
               </div>
-              <div className="min-w-0">
+              <div className="min-w-0 p-4 sm:p-0">
                 <EditableText
                   id="hero_emblem_label"
                   as="p"

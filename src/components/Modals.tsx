@@ -395,17 +395,17 @@ export const Modals: React.FC<ModalsProps> = ({
       {/* 3. 5-Step Visual Install Guide Modal (with EditableImage support) */}
       {isGuideOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="guide-modal-title"
           onClick={onCloseGuide}
         >
           <div
-            className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden"
+            className="w-full max-w-3xl h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-2xl bg-white border-0 sm:border border-slate-200 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="bg-[#063729] px-6 py-5 flex items-center justify-between text-white shrink-0">
+            <div className="bg-[#063729] px-4 sm:px-6 py-4 sm:py-5 flex items-center justify-between text-white shrink-0">
               <div>
                 <p className="text-[11px] font-bold tracking-wider text-[#34D399] uppercase">
                   INSTALLATION GUIDE
@@ -424,9 +424,9 @@ export const Modals: React.FC<ModalsProps> = ({
               </button>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-5">
+            <div className="px-4 pb-5 pt-0 sm:p-6 overflow-y-auto space-y-5">
               {/* Visual Banner Image Slot (editable by admin) */}
-              <div className="aspect-[21/7] w-full rounded-xl overflow-hidden border border-slate-200 bg-[#063729]">
+              <div className="-mx-4 w-[calc(100%+2rem)] sm:mx-0 sm:w-full aspect-video sm:aspect-[21/7] rounded-none sm:rounded-xl overflow-hidden border-b sm:border border-slate-200 bg-[#063729]">
                 <EditableImage
                   slotId="install_guide_banner"
                   defaultSrc="/src/assets/images/hts_trading_desk_1796653228922.jpg"
@@ -518,14 +518,14 @@ export const Modals: React.FC<ModalsProps> = ({
       {/* 4. Event Detail Modal (Visitor View + Full Admin CMS Editing Inside Modal) */}
       {activeEvent && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-0 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="event-modal-title"
           onClick={onCloseEvent}
         >
           <div
-            className="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden"
+            className="w-full max-w-3xl h-full sm:h-auto max-h-screen sm:max-h-[90vh] flex flex-col rounded-none sm:rounded-2xl bg-white border-0 sm:border border-slate-200 shadow-2xl overflow-hidden"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header Image */}
@@ -590,7 +590,7 @@ export const Modals: React.FC<ModalsProps> = ({
               </div>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-6">
+            <div className="px-4 py-5 sm:p-6 overflow-y-auto space-y-6">
               {/* Admin Metadata & Detail Images Gallery Controls */}
               {isAdmin && draftEvent && (
                 <div className="rounded-xl bg-emerald-50/70 border border-[#10B981]/30 p-4 space-y-3">
@@ -639,17 +639,17 @@ export const Modals: React.FC<ModalsProps> = ({
 
               {/* Additional Detail Images (if added by admin) */}
               {activeEvent.detailImages && activeEvent.detailImages.length > 0 && (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="-mx-4 sm:mx-0 grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {activeEvent.detailImages.map((imgUrl, idx) => (
                     <div
                       key={`${imgUrl}-${idx}`}
-                      className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-100"
+                      className="relative rounded-none sm:rounded-xl overflow-hidden border-y sm:border border-slate-200 bg-slate-100"
                     >
                       <img
                         src={imgUrl}
                         alt={`${activeEvent.title} 상세 이미지 ${idx + 1}`}
                         referrerPolicy="no-referrer"
-                        className="w-full h-44 object-cover block"
+                        className="w-full h-48 sm:h-44 object-cover block"
                       />
                       {isAdmin && (
                         <button

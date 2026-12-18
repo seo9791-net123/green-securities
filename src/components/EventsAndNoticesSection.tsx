@@ -83,11 +83,11 @@ export const EventsAndNoticesSection: React.FC<EventsAndNoticesSectionProps> = (
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="-mx-4 sm:mx-0 grid grid-cols-1 md:grid-cols-3 gap-6">
             {orderedEvents.map((evt, idx) => (
               <article
                 key={evt.id}
-                className={`rounded-2xl bg-white border overflow-hidden flex flex-col justify-between transition-all ${
+                className={`rounded-none sm:rounded-2xl bg-white border-x-0 border-y sm:border overflow-hidden flex flex-col justify-between transition-all ${
                   idx === 0 ? 'border-[#10B981] shadow-sm' : 'border-slate-200'
                 }`}
               >
@@ -107,7 +107,7 @@ export const EventsAndNoticesSection: React.FC<EventsAndNoticesSectionProps> = (
                     />
                   </div>
 
-                  <div className="p-6">
+                  <div className="px-4 py-5 sm:p-6">
                     <div className="flex items-center gap-2 text-xs text-slate-500 mb-2">
                       <span className="font-semibold text-[#063729]">{evt.category}</span>
                       <span aria-hidden="true">·</span>
@@ -122,7 +122,7 @@ export const EventsAndNoticesSection: React.FC<EventsAndNoticesSectionProps> = (
                   </div>
                 </div>
 
-                <div className="px-6 pb-6 pt-1">
+                <div className="px-4 pb-6 pt-1 sm:px-6">
                   <button
                     type="button"
                     onClick={() => onSelectEvent(evt)}
